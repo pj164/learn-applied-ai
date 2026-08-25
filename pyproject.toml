@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Project definition for `uv` (https://docs.astral.sh/uv/)
+#
+# `uv` is a fast Python package/project manager. The two commands you need:
+#
+#   uv sync                       -> create .venv/ and install everything below
+#   uv run python module_1_....py -> run a script inside that environment
+#
+# You never need to `pip install` anything or activate a virtualenv by hand.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "learn-applied-ai"
+version = "0.1.0"
+description = "A hands-on, module-by-module PyTorch course built around a bank-transaction categorizer."
+readme = "README.md"
+requires-python = ">=3.10"
+
+dependencies = [
+    # PyTorch itself. See [tool.uv.sources] below for why this resolves to the
+    # small CPU-only build rather than the multi-gigabyte CUDA build.
+    "torch>=2.2",
+    # Numerical arrays. PyTorch can do almost everything NumPy can, but NumPy
+    # shows up in the scikit-learn interop parts of Module 2 and Module 6.
+    "numpy>=1.26",
+    # Used ONLY as the "library version" counterpart to our from-scratch code:
+    # CountVectorizer/TfidfVectorizer in Module 2, metrics in Module 6.
+    "scikit-learn>=1.4",
+    # Loss curves and the confusion-matrix heatmap in Module 7.
+    "matplotlib>=3.8",
+]
+
+# ---------------------------------------------------------------------------
+# CPU-only PyTorch.
+#
+# By default, `torch` on PyPI is (on Linux) built against CUDA and drags in
+# ~3 GB of NVIDIA GPU libraries as hard dependencies -- even on a machine with
+# no GPU. This project is deliberately CPU-only and tiny, so we point uv at
+# PyTorch's own CPU wheel index instead (~200 MB, no NVIDIA packages).
+#
+# `explicit = true` means: only pull packages from this index when a source
+# below names it. Everything else still comes from regular PyPI.
+# ---------------------------------------------------------------------------
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+# This repository is a collection of runnable scripts, not an installable
+# library, so uv should not try to build it as a package.
+package = false
